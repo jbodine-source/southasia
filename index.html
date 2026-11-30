@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>South Asia Map Challenge</title>
+
+<style>
+:root {
+  --saffron: #e58a24;
+  --green: #24734c;
+  --ink: #24313b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 22px;
+  font-family: Arial, sans-serif;
+  background: #f6f1e6;
+  color: var(--ink);
+}
+
+.shell {
+  max-width: 980px;
+  margin: auto;
+  background: #fffdf8;
+  border: 3px solid #d8c7a4;
+  border-radius: 18px;
+  padding: 22px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+h1 {
+  color: #9b4d1e;
+  font-family: Georgia, serif;
+}
+
+.subtitle {
+  color: #5d625e;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0;
+}
+
+.prompt {
+  flex: 1 1 260px;
+  background: #fff2d9;
+  border-left: 6px solid var(--saffron);
+  padding: 13px 16px;
+  border-radius: 9px;
+}
+
+.prompt small {
+  display: block;
+  text-transform: uppercase;
+  color: #8a5a28;
+  font-weight: bold;
+}
+
+#question {
+  font-size: 1.45rem;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+}
+
+.stat {
+  background: #edf3ed;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 86px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 1.25rem;
+  color: #245d42;
+}
+
+.stat span {
+  font-size: .76rem;
+}
+
+.map-wrap {
+  position: relative;
+  width: min(100%, 700px);
+  margin: auto;
+  line-height: 0;
+  border: 2px solid #b8aa91;
+  background: white;
+}
+
+.map-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 7.5%;
+  aspect-ratio: 1;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.hit:hover,
+.hit:focus-visible {
+  border-color: #e58a24;
+  background: #e58a2426;
+  outline: none;
+}
+
+.hit.correct {
+  border-color: #218653;
+  background: #35a66b55;
+  cursor: default;
+}
+
+.hit.wrong {
+  border-color: #d23c32;
+  background: #d23c3244;
+}
+
+.hit:disabled {
+  pointer-events: none;
+}
+
+.feedback {
+  min-height: 30px;
+  text-align: center;
+  font-weight: bold;
+  margin: 14px 0;
+}
+
+.feedback.good { color: #24734c; }
+.feedback.bad { color: #b3312b; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+button.action {
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 19px;
+  font-weight: bold;
+  cursor: pointer;
+  background: #285f45;
+  color: white;
+  font-size: .95rem;
+}
+
+button.secondary {
+  background: #e9e2d4;
+  color: #3d403d;
+}
+
+.note {
+  text-align: center;
+  font-size: .83rem;
+  color: #686b66;
+  margin-top: 14px;
+}
+
+.finish {
+  display: none;
+  text-align: center;
+  margin: 14px auto;
+  padding: 15px;
+  background: #edf5ee;
+  border-radius: 12px;
+}
+
+.finish h2 {
+  color: #245d42;
+}
+
+@media (max-width: 600px) {
+  body { padding: 8px; }
+  .shell { padding: 12px; }
+  .stats { width: 100%; }
+  .stat { flex: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="shell">
+
+<header>
+  <h1>🇮🇳 South Asia Map Challenge</h1>
+  <p class="subtitle">
+    Can you locate all eight countries?
+  </p>
+</header>
+
+<div class="top">
+
+  <div class="prompt">
+    <small>Find this country</small>
+    <div id="question">Press Start to begin</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="progress">0 / 8</strong>
+      <span>Found</span>
+    </div>
+
+    <div class="stat">
+      <strong id="score">0</strong>
+      <span>First-try points</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="map-wrap" id="mapWrap">
+  <img
+    src="south_asia_map.jpg"
+    alt="Map of Southern Asia with eight black dots"
+  >
+</div>
+
+<div id="feedback" class="feedback">
+  Click Start, then select the black dot for the country named above.
+</div>
+
+<div class="controls">
+  <button class="action" id="startBtn">
+    Start game
+  </button>
+
+  <button class="action secondary" id="restartBtn">
+    Restart / shuffle
+  </button>
+</div>
+
+<div class="finish" id="finish">
+  <h2>Map mastered!</h2>
+  <div id="finalText"></div>
+</div>
+
+<p class="note">
+  Each country is represented by one black dot.
+  You can miss and try again. Points are earned
+  for a correct first click.
+</p>
+
+</div>
+
+<script>
+
+// Coordinates correspond to the eight black dots
+// on the original 553 x 560 map image.
+
+const targets = [
+  {name: "Afghanistan", x: 145, y: 135},
+  {name: "Pakistan", x: 190, y: 184},
+  {name: "Nepal", x: 391, y: 143},
+  {name: "Bhutan", x: 458, y: 158},
+  {name: "Bangladesh", x: 440, y: 263},
+  {name: "India", x: 296, y: 277},
+  {name: "Sri Lanka", x: 368, y: 446},
+  {name: "Maldives", x: 267, y: 520}
+];
+
+const mapWrap = document.getElementById('mapWrap');
+const question = document.getElementById('question');
+const feedback = document.getElementById('feedback');
+const progressEl = document.getElementById('progress');
+const scoreEl = document.getElementById('score');
+const finish = document.getElementById('finish');
+const startBtn = document.getElementById('startBtn');
+
+let order = [];
+let index = 0;
+let score = 0;
+let found = new Set();
+let currentMissed = false;
+let active = false;
+
+// Create clickable map markers
+
+targets.forEach(t => {
+
+  const b = document.createElement('button');
+
+  b.className = 'hit';
+  b.type = 'button';
+  b.setAttribute('aria-label', 'Map marker');
+
+  b.style.left = (t.x / 553 * 100) + '%';
+  b.style.top = (t.y / 560 * 100) + '%';
+
+  b.addEventListener('click', () => choose(t.name, b));
+
+  mapWrap.appendChild(b);
+  t.button = b;
+
+});
+
+// Randomize country order
+
+function shuffle(items) {
+
+  const a = [...items];
+
+  for (let i = a.length - 1; i > 0; i--) {
+
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [a[i], a[j]] = [a[j], a[i]];
+
+  }
+
+  return a;
+}
+
+// Update score and progress
+
+function updateStats() {
+
+  progressEl.textContent = found.size + ' / 8';
+  scoreEl.textContent = score;
+
+}
+
+// Start or restart game
+
+function begin() {
+
+  order = shuffle(targets);
+
+  index = 0;
+  score = 0;
+  found.clear();
+  active = true;
+  currentMissed = false;
+
+  targets.forEach(t => {
+
+    t.button.className = 'hit';
+    t.button.disabled = false;
+
+  });
+
+  finish.style.display = 'none';
+
+  startBtn.textContent = 'New game';
+
+  updateStats();
+  ask();
+
+}
+
+// Display next country
+
+function ask() {
+
+  if (index >= order.length) {
+    endGame();
+    return;
+  }
+
+  currentMissed = false;
+
+  question.textContent = order[index].name;
+
+  feedback.textContent =
+    'Click the black dot that marks ' +
+    order[index].name + '.';
+
+  feedback.className = 'feedback';
+
+}
+
+// Check student answer
+
+function choose(name, button) {
+
+  if (!active || found.has(name)) return;
+
+  const answer = order[index].name;
+
+  if (name === answer) {
+
+    found.add(name);
+
+    if (!currentMissed) score++;
+
+    button.classList.add('correct');
+    button.disabled = true;
+
+    feedback.textContent =
+      'Correct! ' + name + ' is in the right place.';
+
+    feedback.className = 'feedback good';
+
+    updateStats();
+
+    index++;
+
+    setTimeout(ask, 650);
+
+  } else {
+
+    currentMissed = true;
+
+    button.classList.add('wrong');
+
+    feedback.textContent =
+      'Not quite. Try another dot for ' + answer + '.';
+
+    feedback.className = 'feedback bad';
+
+    setTimeout(() => {
+      button.classList.remove('wrong');
+    }, 500);
+
+  }
+
+}
+
+// Finish game
+
+function endGame() {
+
+  active = false;
+
+  question.textContent = 'All eight countries found!';
+
+  feedback.textContent =
+    'Great work identifying the countries of South Asia.';
+
+  feedback.className = 'feedback good';
+
+  finish.style.display = 'block';
+
+  document.getElementById('finalText').textContent =
+    'You found all 8 countries and earned ' +
+    score + ' out of 8 first-try points.';
+
+}
+
+// Button controls
+
+startBtn.addEventListener('click', begin);
+
+document.getElementById('restartBtn')
+  .addEventListener('click', begin);
+
+</script>
+
+</body>
+</html>
